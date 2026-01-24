@@ -1,0 +1,17 @@
+# Requirements for Lab 01: Mapping the AI Data Lifecycle
+# Install with: pip install -r requirements.txt
+
+# Core dependencies
+pandas>=2.0.0
+
+# AWS SDK (uncomment if using AWS)
+boto3>=1.28.0
+
+# GCP SDK (uncomment if using GCP)
+google-cloud-storage>=2.10.0
+
+# Azure SDK (uncomment if using Azure)
+azure-storage-blob>=12.17.0
+
+# Optional: for diagram visualization
+matplotlib>=3.7.0

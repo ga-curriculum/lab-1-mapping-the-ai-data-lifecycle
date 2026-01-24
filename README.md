@@ -1,70 +1,200 @@
-# Lab Name
+# Lab 01: Mapping the AI Data Lifecycle
 
-## Introduction
-
-Two to three sentences with an introduction to the lab. 
+**Module:** Introduction to AI-Powered Data Engineering  
+**Duration:** 60 minutes  
+**Difficulty:** Intermediate (includes exploration beyond lecture content)
 
 ---
 
 ## Learning Objectives
 
-By the end of this lab, you'll be able to:
-
-- Learning objective #1
-- Learninb objective #2
-- etc.
+By completing this lab, you will be able to:
+- Map a complete AI data lifecycle from ingestion to monitoring
+- Identify each component (data source, storage, transformation, model, and monitoring)
+- Write a Python script to move sample data from a local file to cloud storage
+- Validate successful data transfer using cloud console or CLI
 
 ---
 
-## Getting Started 
+## Prerequisites
 
-### Prerequisites
+Before starting this lab, ensure you have:
+- [ ] Python 3.10+ installed
+- [ ] Cloud provider account set up (AWS, GCP, or Azure)
+- [ ] Cloud CLI installed and configured (`aws`, `gcloud`, or `az`)
+- [ ] Required Python packages installed (see `requirements.txt`)
 
-Before beginning this lab, ensure you have:
-- Pre-req here
-- Pre-req here
-- etc.
+---
 
-### Setup Instructions 
-<!-- This should include any source or starter code as well as anything they may need to install. Also include direction if they need to fork or clone the repository of this lab. -->
+## Scenario
 
-1. Step
-2. Step
-3. Step
-4. Etc.
+You are a data engineer at **RetailPulse**, a mid-sized e-commerce company. The data science team wants to build a customer churn prediction model, but there's no data infrastructure in place.
 
-### Lab Structure
+Your first task is to:
+1. Understand and document the end-to-end data lifecycle for this ML use case
+2. Build a proof-of-concept data ingestion script that moves customer data to cloud storage
 
-- List the files that should be in this lab
-- Here
-- And
-- Here
-- Etc.
+This lab simulates the first step of building production data infrastructure: **getting data from source systems into a cloud data lake**.
 
-## Exercise Overview
+---
 
-Two to three sentence overview about what they will specifically be doing in this lab and their main goal. 
+## Part 1: Lifecycle Mapping (20 minutes)
 
-### How to Work Through the Lab
+### Task 1.1: Identify Lifecycle Components
 
-1. Steps
-2. For how to
-3. Work through
-4. The lab
-5. etc.
+Using the scenario above, complete the lifecycle mapping table in your notebook. For each stage, identify:
+- **What happens** at this stage
+- **What data** is involved
+- **What could go wrong** (potential failure modes)
 
-### Tips for Success 
+| Stage | What Happens | Data Involved | Potential Failures |
+|-------|--------------|---------------|-------------------|
+| Ingestion | | | |
+| Storage | | | |
+| Transformation | | | |
+| Serving | | | |
+| Monitoring | | | |
 
-- A few tips on how to successfully complete this lab
-- Here
-- and
-- Here
-- Etc.
+### Task 1.2: Diagram the Flow
 
-## Additional Resources
+In your notebook, create a simple text-based or code-generated diagram showing how data flows through the system. Include:
+- Data sources (where does customer data come from?)
+- Storage layers (raw vs. processed)
+- The ML model as a consumer
+- Feedback loop from monitoring
 
-- Links to resources (like documentation) that could help the learners or extend their learning
-- Here
-- And
-- Here
-- Etc. 
+**Hint:** You can use Python libraries like `matplotlib` or simple ASCII art.
+
+---
+
+## Part 2: Cloud Storage Setup (15 minutes)
+
+### Task 2.1: Create a Cloud Storage Bucket
+
+Create a storage bucket/container in your cloud provider to serve as the **raw data landing zone**.
+
+#### AWS S3
+```bash
+# Create bucket (replace with unique name)
+aws s3 mb s3://retailpulse-raw-data-<your-initials>-<date>
+
+# Verify creation
+aws s3 ls
+```
+
+#### GCP Cloud Storage
+```bash
+# Create bucket (replace with unique name and your project ID)
+gcloud storage buckets create gs://retailpulse-raw-data-<your-initials>-<date> \
+    --location=us-central1
+
+# Verify creation
+gcloud storage buckets list
+```
+
+#### Azure Blob Storage
+```bash
+# Create resource group (if not exists)
+az group create --name retailpulse-rg --location eastus
+
+# Create storage account (name must be globally unique, 3-24 chars, lowercase)
+az storage account create \
+    --name retailpulseraw<yourinitials> \
+    --resource-group retailpulse-rg \
+    --location eastus \
+    --sku Standard_LRS
+
+# Create container
+az storage container create \
+    --name raw-data \
+    --account-name retailpulseraw<yourinitials>
+```
+
+### Task 2.2: Verify Access
+
+Confirm you can access your bucket programmatically by listing its contents (should be empty):
+
+```python
+# You'll implement this verification in the notebook
+```
+
+---
+
+## Part 3: Data Ingestion Script (25 minutes)
+
+### Task 3.1: Explore the Source Data
+
+The dataset `customers.csv` represents customer data exported from RetailPulse's CRM system. Before writing your ingestion script:
+
+1. Load the data and examine its structure
+2. Check for data quality issues (missing values, data types)
+3. Document what you find
+
+### Task 3.2: Implement the Ingestion Function
+
+Write a Python function that:
+1. Reads the local CSV file
+2. Uploads it to your cloud storage bucket
+3. Returns a success/failure status with metadata
+
+**Requirements:**
+- Handle file not found errors gracefully
+- Log the upload timestamp
+- Verify the upload was successful
+
+### Task 3.3: Add Basic Validation
+
+Extend your function to validate that:
+- The uploaded file size matches the local file size
+- The file exists in cloud storage after upload
+
+---
+
+## Deliverables
+
+By the end of this lab, you should have:
+
+1. **Completed lifecycle mapping table** with all five stages documented
+2. **Data flow diagram** (text-based or visual)
+3. **Working Python script** that uploads data to cloud storage
+4. **Validation output** confirming successful upload
+
+---
+
+## Submission Checklist
+
+- [ ] Lifecycle table completed with failure modes identified
+- [ ] Data flow diagram included
+- [ ] Ingestion script runs without errors
+- [ ] Data successfully uploaded to cloud storage
+- [ ] Upload validation passes
+
+---
+
+## Hints
+
+- **Stuck on cloud authentication?** Check that your CLI is configured with `aws configure`, `gcloud auth login`, or `az login`
+- **Bucket name already taken?** Bucket names are globally unique. Add random characters or your initials.
+- **Import errors?** Make sure you've installed packages from `requirements.txt`
+
+---
+
+## Extension Challenges (Optional)
+
+If you finish early, try these additional challenges:
+
+1. **Add retry logic:** Modify your upload function to retry 3 times if the upload fails
+2. **Parameterize the destination:** Allow the bucket name and path to be passed as arguments
+3. **Add logging:** Use Python's `logging` module instead of print statements
+4. **Upload multiple files:** Modify the script to upload all CSV files from a directory
+
+---
+
+## Grading Rubric
+
+| Criteria | Does Not Meet (1.0-2.0) | Meets Expectations (3.0) | Exceeds Expectations (4.0) |
+|----------|------------------------|--------------------------|---------------------------|
+| Lifecycle Mapping | Missing stages or incomplete descriptions | All 5 stages documented with data and failures | Includes specific, realistic failure scenarios |
+| Data Flow Diagram | Missing or incorrect flow | Correct flow with all components | Includes feedback loops and clear labels |
+| Ingestion Script | Does not run or fails to upload | Successfully uploads with basic error handling | Includes retry logic, logging, and validation |
+| Validation | No validation attempted | File existence verified | Size verification and metadata comparison |
